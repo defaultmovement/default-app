@@ -1,5 +1,5 @@
 /* Service worker: l'app si apre anche senza rete. Cambia VERSION a ogni aggiornamento dei file. */
-var VERSION = 'default-v1';
+var VERSION = 'default-v4';
 var SHELL = ['./', 'index.html', 'config.js', 'seed.js', 'firebase-env.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
