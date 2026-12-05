@@ -414,6 +414,7 @@ var D={
 'theme.auto':['Tema: automatico','Theme: auto'],'theme.dark':['Tema: scuro','Theme: dark'],'theme.light':['Tema: chiaro','Theme: light'],
 'voice.next':['Prossimo, {x}','Up next, {x}'],'voice.rest':['Riposo. Prossimo, {x}','Rest. Up next, {x}'],
 'dup':['Duplica','Copy'],'f.dupday':['Duplica questo giorno','Duplicate this day'],
+'wk.fail':['Questo browser non tiene acceso lo schermo: usa Chrome oppure allunga il timeout dello schermo del telefono.','This browser cannot keep the screen on: use Chrome or lengthen your phone\'s screen timeout.'],
 'voice.on':['Voce attiva · tocca per disattivare','Voice on · tap to turn off'],'voice.off':['Voce disattivata · tocca per attivare','Voice off · tap to turn on'],
 'ics.btn':['Aggiungi al calendario','Add to calendar'],'ics.time':['Ora dell\'allenamento','Workout time'],'ics.saved':['File calendario pronto: aprilo per aggiungere gli allenamenti.','Calendar file ready: open it to add the workouts.'],'ics.none':['Imposta prima la data di inizio.','Set the start date first.'],
 'acct.name':['Il tuo nome','Your name'],'acct.save':['Salva nome','Save name'],'acct.saved':['Nome aggiornato.','Name updated.'],
@@ -1501,8 +1502,8 @@ function beepLive(kind){
     else { tone(784,t,0.16,'triangle',0.6); tone(587,t+0.17,0.3,'triangle',0.6); } } }catch(e){}
   try{ if(kind!=='tick'&&navigator.vibrate) navigator.vibrate(kind==='go'?[80,40,80]:60); }catch(e){}
 }
-var nsVideo=null, APP_V='v8';
-function wkText(){ return APP_V+' · schermo: lock '+(S.wkl||'—')+' · video '+(S.wkv||'—')+(nsVideo&&!nsVideo.paused?' (in riproduzione)':''); }
+var nsVideo=null, APP_V='v9';
+function wkText(){ if(!S.wkl||S.wkl==='ok') return ''; return T('wk.fail')+' ('+APP_V+' · '+S.wkl+')'; }
 function nsOn(){
   try{
     if(!nsVideo){
