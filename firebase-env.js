@@ -30,8 +30,9 @@
     async function ensureProfile(u){
       try{
         var ref = fs.doc('profiles/'+u.uid), s = await ref.get();
-        if(!s.exists) await ref.set({ name:u.displayName||'', email:u.email||'', createdAt:new Date().toISOString() });
-      }catch(e){}
+        if(!s.exists){ var d = { name:u.displayName||'', email:u.email||'', createdAt:new Date().toISOString() }; await ref.set(d); return d; }
+        return s.data();
+      }catch(e){ return null; }
     }
     var pendingName = null;
     return {
@@ -40,8 +41,10 @@
         return auth.onAuthStateChanged(async function(u){
           if(!u){ cb(null); return; }
           if(!u.displayName && pendingName){ try{ await u.updateProfile({ displayName:pendingName }); }catch(e){} }
-          await ensureProfile(u);
-          cb(toUser(auth.currentUser||u));
+          var prof = await ensureProfile(u);
+          var usr = toUser(auth.currentUser||u);
+          if(prof && prof.name) usr.name = prof.name;
+          cb(usr);
         });
       },
       signIn: function(email, pw){ return auth.signInWithEmailAndPassword(email, pw); },
@@ -89,7 +92,7 @@
         save: function(r){
           return new Promise(function(resolve, reject){
             try{
-              var type = /\.pdf$/i.test(r.filename) ? 'application/pdf' : 'application/octet-stream';
+              var type = /\.pdf$/i.test(r.filename) ? 'application/pdf' : /\.ics$/i.test(r.filename) ? 'text/calendar' : /\.json$/i.test(r.filename) ? 'application/json' : 'application/octet-stream';
               var blob = new Blob([r.data], { type:type });
               var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
               var file = null;
